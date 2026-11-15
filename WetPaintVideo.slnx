@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="PXVVideo/PXVVideo/PXVVideo.csproj" />
+  <Project Path="PXVVideo/PXVideoTest/PXVideoTest.csproj" />
+  <Project Path="WetPaintVideo/WetPaintVideo.csproj" />
+  <Project Path="WXVVideoTest/WXVVideoTest.csproj" />
+</Solution>

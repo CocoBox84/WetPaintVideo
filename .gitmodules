@@ -1,0 +1,6 @@
+[submodule "PXVAudio"]
+	path = PXVAudio
+	url = https://github.com/CocoBox84/PXVAudio.git
+[submodule "PXVVideo"]
+	path = PXVVideo
+	url = https://github.com/CocoBox84/PXVVideo.git
