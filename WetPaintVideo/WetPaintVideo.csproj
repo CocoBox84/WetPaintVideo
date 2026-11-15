@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PXVAudio\PXVAudio.csproj" />
     <ProjectReference Include="..\PXVVideo\PXVVideo\PXVVideo.csproj" />
   </ItemGroup>
 

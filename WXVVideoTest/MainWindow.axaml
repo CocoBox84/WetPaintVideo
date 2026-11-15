@@ -5,11 +5,19 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="WXV.WXVVideoTest.MainWindow"
         Title="WXVVideoTest">
-    <Grid Width="800" Height="450">
-        <Image x:Name="VideoImage" Stretch="Uniform" />
-        <TextBlock x:Name="PlaybackStatus"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   IsVisible="False" />
+    <Grid Width="800" Height="450" RowDefinitions="Auto,*">
+        <Button x:Name="ConvertButton"
+                Grid.Row="0"
+                HorizontalAlignment="Left"
+                Margin="8"
+                Content="Convert MP4 to WXV"
+                Click="ConvertMp4_Click" />
+        <Grid Grid.Row="1">
+            <Image x:Name="VideoImage" Stretch="Uniform" />
+            <TextBlock x:Name="PlaybackStatus"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="False" />
+        </Grid>
     </Grid>
 </Window>

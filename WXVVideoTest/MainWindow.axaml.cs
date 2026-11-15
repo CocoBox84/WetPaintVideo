@@ -1,12 +1,16 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using WXV.PXVVideo;
 using WXV.WetPaintVideo;
@@ -35,10 +39,79 @@ public partial class MainWindow : Window
         catch (Exception exception) when (
             exception is IOException ||
             exception is InvalidDataException ||
-            exception is ArgumentException)
+            exception is ArgumentException ||
+            exception is InvalidOperationException ||
+            exception is DllNotFoundException)
         {
             Console.Error.WriteLine(exception);
             PlaybackStatus.Text = $"Unable to play video: {exception.Message}";
+        }
+    }
+
+    private async void ConvertMp4_Click(object? sender, RoutedEventArgs e)
+    {
+        IReadOnlyList<IStorageFile> inputFiles = await StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                Title = "Select an MP4 video",
+                AllowMultiple = false,
+                FileTypeFilter = new[]
+                {
+                    new FilePickerFileType("MP4 video") { Patterns = new[] { "*.mp4" } }
+                }
+            });
+
+        if (inputFiles.Count == 0)
+            return;
+
+        string? inputPath = inputFiles[0].TryGetLocalPath();
+        if (inputPath is null)
+        {
+            PlaybackStatus.Text = "The selected video must be a local file.";
+            PlaybackStatus.IsVisible = true;
+            return;
+        }
+
+        string suggestedName = Path.GetFileNameWithoutExtension(inputPath) + ".wxv";
+        IStorageFile? outputFile = await StorageProvider.SaveFilePickerAsync(
+            new FilePickerSaveOptions
+            {
+                Title = "Save WXV video",
+                SuggestedFileName = suggestedName,
+                DefaultExtension = "wxv",
+                FileTypeChoices = new[]
+                {
+                    new FilePickerFileType("WXV video") { Patterns = new[] { "*.wxv" } }
+                }
+            });
+
+        string? outputPath = outputFile?.TryGetLocalPath();
+        if (outputPath is null)
+            return;
+
+        ConvertButton.IsEnabled = false;
+        PlaybackStatus.Text = "Converting MP4 to WXV...";
+        PlaybackStatus.IsVisible = true;
+        try
+        {
+            await Task.Run(() => Mp4ToWxvConverter.Convert(inputPath, outputPath));
+            PlaybackStatus.Text = $"Converted video saved to {outputPath}";
+        }
+        catch (Exception exception) when (
+            exception is IOException ||
+            exception is ArgumentException ||
+            exception is InvalidOperationException ||
+            exception is UnauthorizedAccessException ||
+            exception is Win32Exception ||
+            exception is OverflowException ||
+            exception is System.Text.Json.JsonException)
+        {
+            Console.Error.WriteLine(exception);
+            PlaybackStatus.Text = $"Unable to convert video: {exception.Message}";
+        }
+        finally
+        {
+            ConvertButton.IsEnabled = true;
         }
     }
 
