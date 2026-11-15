@@ -1,0 +1,38 @@
+{
+	// Use IntelliSense to learn about possible attributes.
+	// Hover to view descriptions of existing attributes.
+	// For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "C#: PXVVideo Debug",
+			"type": "dotnet",
+			"request": "launch",
+			"projectPath": "${workspaceFolder}/PXVVideo/PXVVideo/PXVVideo.csproj"
+		},
+		{
+			"name": "C#: PXVideoTest Debug",
+			"type": "dotnet",
+			"request": "launch",
+			"projectPath": "${workspaceFolder}/PXVVideo/PXVideoTest/PXVideoTest.csproj"
+		},
+		{
+			"name": "C#: PXVAudio Debug",
+			"type": "dotnet",
+			"request": "launch",
+			"projectPath": "${workspaceFolder}/PXVAudio/PXVAudio.csproj"
+		},
+		{
+			"name": "C#: WetPaintVideo Debug",
+			"type": "dotnet",
+			"request": "launch",
+			"projectPath": "${workspaceFolder}/WetPaintVideo/WetPaintVideo.csproj"
+		},
+		{
+			"name": "C#: WXVVideoTest Debug",
+			"type": "dotnet",
+			"request": "launch",
+			"projectPath": "${workspaceFolder}/WXVVideoTest/WXVVideoTest.csproj"
+		}
+	]
+}
