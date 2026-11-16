@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        RenderOptions.SetBitmapInterpolationMode(VideoImage, BitmapInterpolationMode.None);
         Loaded += async (_, _) => await StartPlaybackAsync();
     }
 
@@ -118,12 +119,13 @@ public partial class MainWindow : Window
     private void PlayVideo(string videoPath)
     {
         using var videoPlayer = new WXVPlayer(videoPath);
+        WriteableBitmap? bitmap = null;
         videoPlayer.Play((VideoFrame frame, int index) =>
         {
             ARGB[,] data = frame.frame;
             int width = frame.size.X;
             int height = frame.size.Y;
-            bool hasAlpha = false;
+            bool hasAlpha = data[0, 0].A != 0;
             for (int y = 0; y < height && !hasAlpha; y++)
             {
                 for (int x = 0; x < width; x++)
@@ -136,36 +138,43 @@ public partial class MainWindow : Window
                 }
             }
 
-            Console.WriteLine($"Processing frame {index} of size {width}x{height}");
-
-            var bitmap = new WriteableBitmap(
+            bitmap ??= new WriteableBitmap(
                 new PixelSize(width, height),
-                new Vector(96, 96), // Dpi, but it looks fuzzy if the resolution is small.
+                new Vector(96, 96),
                 PixelFormat.Bgra8888,
                 AlphaFormat.Premul);
 
-            RenderOptions.SetBitmapInterpolationMode(
-            VideoImage,
-            BitmapInterpolationMode.None);
-
             using (var framebuffer = bitmap.Lock())
             {
+                byte[] row = new byte[checked(width * 4)];
                 for (int y = 0; y < height; y++)
                 {
                     for (int x = 0; x < width; x++)
                     {
                         ARGB argb = data[x, y];
                         byte alpha = hasAlpha ? argb.A : byte.MaxValue;
-                        int offset = y * framebuffer.RowBytes + x * 4;
-                        Marshal.WriteByte(framebuffer.Address, offset, (byte)(argb.B * alpha / 255));
-                        Marshal.WriteByte(framebuffer.Address, offset + 1, (byte)(argb.G * alpha / 255));
-                        Marshal.WriteByte(framebuffer.Address, offset + 2, (byte)(argb.R * alpha / 255));
-                        Marshal.WriteByte(framebuffer.Address, offset + 3, alpha);
+                        int offset = x * 4;
+                        row[offset] = (byte)(argb.B * alpha / 255);
+                        row[offset + 1] = (byte)(argb.G * alpha / 255);
+                        row[offset + 2] = (byte)(argb.R * alpha / 255);
+                        row[offset + 3] = alpha;
                     }
+
+                    Marshal.Copy(
+                        row,
+                        0,
+                        IntPtr.Add(framebuffer.Address, y * framebuffer.RowBytes),
+                        row.Length);
                 }
             }
 
-            Dispatcher.UIThread.Post(() => VideoImage.Source = bitmap);
+            WriteableBitmap currentBitmap = bitmap;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (VideoImage.Source != currentBitmap)
+                    VideoImage.Source = currentBitmap;
+                VideoImage.InvalidateVisual();
+            });
         });
     }
 }
