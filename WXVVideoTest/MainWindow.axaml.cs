@@ -122,9 +122,9 @@ public partial class MainWindow : Window
         WriteableBitmap? bitmap = null;
         videoPlayer.Play((VideoFrame frame, int index) =>
         {
-            ARGB[,] data = frame.frame;
-            int width = frame.size.X;
-            int height = frame.size.Y;
+            ARGB[,] data = frame.Pixels;
+            int width = frame.Size.X;
+            int height = frame.Size.Y;
             bool hasAlpha = data[0, 0].A != 0;
             for (int y = 0; y < height && !hasAlpha; y++)
             {

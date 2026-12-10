@@ -185,7 +185,7 @@ public sealed class WXVPlayer : IDisposable
             for (int y = 0; y < height; y++)
             {
                 int offset = (x * height + y) * 4;
-                frame.frame[x, y].Set(
+                frame.Pixels[x, y].Set(
                     data[offset],
                     data[offset + 1],
                     data[offset + 2],
